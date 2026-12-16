@@ -28,7 +28,7 @@ Don't edit any of the five dataset files. Your site needs only the CSV file. The
 
 ## What this site is for
 
-This website compares median home sale prices across 18 college towns in the College-town home sales dataset. It helps visitors quickly see which cities have the highest median sale prices and how many qualifying sales support each result.
+This website answers Questions 1–10 about sale prices, city mean-price rankings, annual campus-area price changes, days on market, property taxes, bedroom counts, monthly sales, and distance to campus using the College-town home sales dataset. Its Insights section explains a documented data-quality issue and reflects on the coding-agent workflow. A separate interactive explorer adds global filters, a coordinate map, comparisons, and shareable filter links without changing Q1–Q10 results. Results are computed in the browser from the full applicable dataset; Q7–Q10 update when the visitor changes their inputs.
 
 ## Live site
 
@@ -36,7 +36,7 @@ https://abhiram510.github.io/college-town-home-sales/
 
 ## Data notes
 
-The page reads `data/college_town_home_sales.csv` directly in the browser. It excludes every sale with `sale_price` below $10,000, then calculates a median and qualifying-sale count for each city and state. Cities are sorted by median sale price from highest to lowest. The median is the middle value after qualifying prices are sorted.
+The page reads `data/college_town_home_sales.csv` directly in the browser. Unless a question says otherwise, sale prices from $10,000 through $5,000,000 inclusive are valid. Q2 uses all rows; Q3 compares all rows with valid-price rows. Campus area is the `university` value, and city is `city` plus `state`. Q5 and Q8 calculate contract date minus list date only for valid-price sales with both dates. Q4 uses the year in `sale_date`; Q9 counts all rows with valid sale dates, regardless of price. Q7 groups valid-price sales by exact bedroom count; Q8 adds the visitor's custom price bounds; Q10 uses valid-price sales at or below the visitor's budget with at least the selected bedrooms and reports the median known campus distance. Q6 sums qualifying annual taxes and sale prices after requiring tax greater than zero and below 10% of sale price. Missing values are skipped where a calculation needs them, and repeated street addresses remain separate sales. Explorer features combine by intersection; blank garage, basement, and fireplace values stay Unknown. Explorer filter state is encoded in the URL, and its controls do not filter Q1–Q10.
 
 ## Tools we used
 

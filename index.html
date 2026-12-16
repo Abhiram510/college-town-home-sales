@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Compare median home sale prices across 18 college towns.">
+  <meta name="description" content="Explore ten data-driven comparisons of home sales across college-town cities and campus areas.">
   <title>College-Town Home Sales</title>
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="styles.css">
@@ -15,37 +15,276 @@
         <span class="brand-mark" aria-hidden="true">CT</span>
         <span>Home Sales</span>
       </a>
-      <span class="nav-label">BDI 475 · 2026</span>
+      <div class="nav-actions">
+        <span class="nav-label">BDI 475 · 2026</span>
+        <button id="theme-toggle" class="theme-toggle" type="button" aria-pressed="false">Dark mode</button>
+      </div>
     </nav>
 
     <div class="hero-content shell">
-      <p class="eyebrow">A college-town housing comparison</p>
-      <h1>Where do homes sell for the most?</h1>
-      <p class="hero-deck">Median sale prices across 18 cities near 11 university campuses.</p>
+      <p class="eyebrow">BDI 475 · College-town home sales</p>
+      <h1>Ten questions about home sales</h1>
+      <p class="hero-deck">Explore sale prices, market timing, and property taxes across college-town cities and campus areas.</p>
     </div>
   </header>
 
   <main>
-    <section class="summary shell" aria-labelledby="summary-heading">
-      <div class="summary-heading">
-        <div>
-          <p class="section-kicker">The rankings</p>
-          <h2 id="summary-heading">Median home sale prices</h2>
-        </div>
-        <p class="method-note">Sales below <strong>$10,000</strong> are excluded.</p>
-      </div>
+    <div id="status" class="status shell" role="status">Loading home sales and calculating results...</div>
+    <div id="analysis" hidden>
+      <section class="analysis-section shell" aria-labelledby="q1-heading">
+        <p class="section-kicker">Question 1</p>
+        <h2 id="q1-heading">Which city has the highest median sale price?</h2>
+        <p id="q1-answer" class="answer"></p>
+        <p class="chart-caption">Median sale price by city and state. Valid sales: $10,000–$5,000,000.</p>
+        <div class="chart-wrap"><svg id="q1-chart" class="chart" role="img" aria-label="Median sale price for every city"></svg></div>
+        <div class="table-wrap"><table id="q1-table"></table></div>
+      </section>
 
-      <div id="status" class="status" role="status">Loading home sales...</div>
+      <section class="analysis-section shell" aria-labelledby="q2-heading">
+        <p class="section-kicker">Question 2</p>
+        <h2 id="q2-heading">Which city’s mean is furthest above its median?</h2>
+        <p id="q2-answer" class="answer"></p>
+        <p class="chart-caption">Mean and median sale prices by city, using all rows. Hover or focus a point for exact values.</p>
+        <div class="chart-wrap"><svg id="q2-chart" class="chart" role="img" aria-label="Mean and median sale price for every city"></svg></div>
+        <div class="table-wrap"><table id="q2-table"></table></div>
+      </section>
 
-      <div id="rankings" class="rankings" hidden>
-        <div class="rankings-header" aria-hidden="true">
-          <span>City</span>
-          <span>Median sale price</span>
-          <span>Qualifying sales</span>
+      <section class="analysis-section shell" aria-labelledby="q3-heading">
+        <p class="section-kicker">Question 3</p>
+        <h2 id="q3-heading">How do city mean-price ranks change with valid prices?</h2>
+        <p id="q3-answer" class="answer"></p>
+        <p class="chart-caption">Mean-price rank using all rows compared with the rank using only valid-price sales. Rank 1 is highest.</p>
+        <div class="chart-wrap"><svg id="q3-chart" class="chart" role="img" aria-label="City mean-price ranks with all rows compared with valid-price rows"></svg></div>
+        <div class="table-wrap"><table id="q3-table"></table></div>
+      </section>
+
+      <section class="analysis-section shell" aria-labelledby="q4-heading">
+        <p class="section-kicker">Question 4</p>
+        <h2 id="q4-heading">How did campus-area median prices change from 2024 to 2025?</h2>
+        <p id="q4-answer" class="answer"></p>
+        <p class="chart-caption">Percent change in valid-sale median, 2024 to 2025. The table shows both annual medians.</p>
+        <div class="chart-wrap"><svg id="q4-chart" class="chart" role="img" aria-label="Percent change in median sale price for every campus area"></svg></div>
+        <div class="table-wrap"><table id="q4-table"></table></div>
+      </section>
+
+      <section class="analysis-section shell" aria-labelledby="q5-heading">
+        <p class="section-kicker">Question 5</p>
+        <h2 id="q5-heading">What is the median days on market for each campus area?</h2>
+        <p id="q5-answer" class="answer"></p>
+        <p class="chart-caption">Days from listing to contract for valid-price sales with both dates. Each dot is a campus-area median.</p>
+        <div class="chart-wrap"><svg id="q5-chart" class="chart" role="img" aria-label="Median days on market by campus area"></svg></div>
+        <div class="table-wrap"><table id="q5-table"></table></div>
+      </section>
+
+      <section class="analysis-section shell" aria-labelledby="q6-heading">
+        <p class="section-kicker">Question 6</p>
+        <h2 id="q6-heading">How large are annual property taxes relative to sale prices?</h2>
+        <p id="q6-answer" class="answer"></p>
+        <p class="chart-caption">Total qualifying annual property tax divided by total qualifying sale price. Only valid-price sales with tax greater than $0 and below 10% of sale price are included.</p>
+        <div class="chart-wrap"><svg id="q6-chart" class="chart" role="img" aria-label="Total annual property tax as a percentage of total sale price by campus area"></svg></div>
+        <div class="table-wrap"><table id="q6-table"></table></div>
+      </section>
+
+      <section class="analysis-section shell" aria-labelledby="q7-heading">
+        <p class="section-kicker">Question 7</p>
+        <h2 id="q7-heading">Which city has the lowest median price for a bedroom count?</h2>
+        <div class="question-controls">
+          <label for="q7-bedrooms">Exact number of bedrooms
+            <select id="q7-bedrooms"></select>
+          </label>
         </div>
-        <ol id="ranking-list" class="ranking-list"></ol>
-      </div>
-    </section>
+        <p class="chart-caption">Valid sale prices are $10,000–$5,000,000 inclusive. Sales with missing bedroom counts are excluded.</p>
+        <p id="q7-answer" class="answer" aria-live="polite"></p>
+        <div class="chart-wrap"><svg id="q7-chart" class="chart" role="img" aria-label="Median valid sale price by city for the selected bedroom count"></svg></div>
+        <div class="table-wrap"><table id="q7-table"></table></div>
+      </section>
+
+      <section class="analysis-section shell" aria-labelledby="q8-heading">
+        <p class="section-kicker">Question 8</p>
+        <h2 id="q8-heading">Which city has the shortest median days on market in a price range?</h2>
+        <div class="question-controls">
+          <label for="q8-min-price">Minimum sale price ($)
+            <input id="q8-min-price" type="number" inputmode="decimal" step="any" value="10000">
+          </label>
+          <label for="q8-max-price">Maximum sale price ($)
+            <input id="q8-max-price" type="number" inputmode="decimal" step="any" value="5000000">
+          </label>
+        </div>
+        <p class="chart-caption">Custom bounds apply within the $10,000–$5,000,000 inclusive valid-price rule. Days on market requires both list and contract dates.</p>
+        <p id="q8-answer" class="answer" aria-live="polite"></p>
+        <div class="chart-wrap"><svg id="q8-chart" class="chart" role="img" aria-label="Median days on market by city within the selected sale-price range"></svg></div>
+        <div class="table-wrap"><table id="q8-table"></table></div>
+      </section>
+
+      <section class="analysis-section shell" aria-labelledby="q9-heading">
+        <p class="section-kicker">Question 9</p>
+        <h2 id="q9-heading">How many homes sold in each month?</h2>
+        <div class="question-controls">
+          <label for="q9-city">City and state
+            <select id="q9-city"></select>
+          </label>
+          <label for="q9-year">Sale year
+            <select id="q9-year"></select>
+          </label>
+        </div>
+        <p class="chart-caption">Uses every row with a valid sale date, regardless of sale price. Months with no recorded sales show zero.</p>
+        <p id="q9-answer" class="answer" aria-live="polite"></p>
+        <div class="chart-wrap"><svg id="q9-chart" class="chart" role="img" aria-label="Monthly home sale counts for the selected city and year"></svg></div>
+        <div class="table-wrap"><table id="q9-table"></table></div>
+      </section>
+
+      <section class="analysis-section shell" aria-labelledby="q10-heading">
+        <p class="section-kicker">Question 10</p>
+        <h2 id="q10-heading">How far from campus are homes within your budget?</h2>
+        <div class="question-controls">
+          <label for="q10-campus">Campus area
+            <select id="q10-campus"></select>
+          </label>
+          <label for="q10-budget">Maximum budget ($)
+            <input id="q10-budget" type="number" inputmode="decimal" step="any">
+          </label>
+          <label for="q10-bedrooms">Minimum bedrooms
+            <select id="q10-bedrooms"></select>
+          </label>
+        </div>
+        <p class="chart-caption">Valid sale prices are $10,000–$5,000,000 inclusive. Homes must be at or below budget and meet the selected bedroom minimum.</p>
+        <p id="q10-answer" class="answer" aria-live="polite"></p>
+        <div class="chart-wrap"><svg id="q10-chart" class="chart" role="img" aria-label="Median distance to campus for homes matching the selected conditions"></svg></div>
+        <div class="table-wrap"><table id="q10-table"></table></div>
+      </section>
+
+      <section class="analysis-section shell explorer-section" aria-labelledby="explorer-heading">
+        <p class="section-kicker">Part 3 · Interactive data explorer</p>
+        <h2 id="explorer-heading">Explore the sales</h2>
+        <p class="chart-caption">These filters apply only to this explorer. Questions 1–10 keep their own datasets and controls. Sale prices use the $10,000–$5,000,000 inclusive rule.</p>
+
+        <div class="explorer-controls">
+          <div class="filter-grid">
+            <label for="explorer-location">Campus area or city
+              <select id="explorer-location"></select>
+            </label>
+            <label for="explorer-year">Sale year
+              <select id="explorer-year"></select>
+            </label>
+            <label for="explorer-bedrooms">Bedrooms
+              <select id="explorer-bedrooms"></select>
+            </label>
+            <label for="explorer-price-min">Minimum sale price ($)
+              <input id="explorer-price-min" type="number" inputmode="decimal" step="any" value="10000">
+            </label>
+            <label for="explorer-price-max">Maximum sale price ($)
+              <input id="explorer-price-max" type="number" inputmode="decimal" step="any" value="5000000">
+            </label>
+            <label for="explorer-breakdown">Group chart and table by
+              <select id="explorer-breakdown">
+                <option value="campus">Campus area</option>
+                <option value="city">City and state</option>
+              </select>
+            </label>
+          </div>
+
+          <fieldset class="distance-filter">
+            <legend>Distance from campus (miles)</legend>
+            <p class="chart-caption">Separate from the sale-price filter.</p>
+            <div class="distance-row">
+              <label for="distance-min-range">Minimum distance slider
+                <input id="distance-min-range" type="range" min="0" max="15.1" step="0.1" value="0">
+              </label>
+              <label for="distance-min-number">Minimum distance
+                <input id="distance-min-number" type="number" inputmode="decimal" min="0" step="0.1" value="0">
+              </label>
+            </div>
+            <div class="distance-row">
+              <label for="distance-max-range">Maximum distance slider
+                <input id="distance-max-range" type="range" min="0" max="15.1" step="0.1" value="15.1">
+              </label>
+              <label for="distance-max-number">Maximum distance
+                <input id="distance-max-number" type="number" inputmode="decimal" min="0" step="0.1" value="15.1">
+              </label>
+            </div>
+          </fieldset>
+
+          <fieldset class="feature-filters">
+            <legend>Property features</legend>
+            <div class="filter-grid feature-grid">
+              <label for="feature-garage">Garage
+                <select id="feature-garage"><option value="any">Any</option><option value="1">Yes</option><option value="0">No</option><option value="unknown">Unknown</option></select>
+              </label>
+              <label for="feature-basement">Basement
+                <select id="feature-basement"><option value="any">Any</option><option value="1">Yes</option><option value="0">No</option><option value="unknown">Unknown</option></select>
+              </label>
+              <label for="feature-fireplace">Fireplace
+                <select id="feature-fireplace"><option value="any">Any</option><option value="1">Yes</option><option value="0">No</option><option value="unknown">Unknown</option></select>
+              </label>
+            </div>
+          </fieldset>
+
+          <div class="explorer-actions">
+            <button id="explorer-reset" class="secondary-button" type="button">Reset explorer</button>
+            <button id="explorer-share" class="secondary-button" type="button">Copy filter link</button>
+            <span id="explorer-share-status" class="share-status" aria-live="polite"></span>
+          </div>
+          <p id="explorer-error" class="validation-message" role="status" aria-live="polite"></p>
+        </div>
+
+        <div class="explorer-metrics" aria-live="polite">
+          <div class="metric-card"><span>Qualifying sales</span><strong id="explorer-count">—</strong></div>
+          <div class="metric-card"><span>Median sale price</span><strong id="explorer-median">—</strong></div>
+          <p id="explorer-answer" class="answer"></p>
+        </div>
+
+        <div class="explorer-visual-grid">
+          <div class="explorer-visual">
+            <h3>Geographic map</h3>
+            <p class="chart-caption">City and campus markers use average recorded property coordinates for matching sales. Select a marker to filter the explorer.</p>
+            <div class="chart-wrap map-wrap"><svg id="explorer-map" class="chart map-chart" viewBox="0 0 1000 430" role="img" aria-label="Interactive map of home sale locations"></svg></div>
+            <div id="map-location-list" class="map-location-list" aria-label="Choose a campus area or city from overlapping map points"></div>
+          </div>
+          <div class="explorer-visual">
+            <h3>Sales by selected grouping</h3>
+            <p class="chart-caption">Bars show qualifying sales after all active explorer filters.</p>
+            <div class="chart-wrap"><svg id="explorer-chart" class="chart explorer-chart" viewBox="0 0 1000 430" role="img" aria-label="Qualifying sales by campus area or city"></svg></div>
+          </div>
+        </div>
+        <div class="table-wrap sortable-table-wrap"><table id="explorer-table"></table></div>
+
+        <section class="comparison-section" aria-labelledby="comparison-heading">
+          <h3 id="comparison-heading">Compare two locations</h3>
+          <p class="chart-caption">The comparison uses all active filters except the single location filter above, so both selected places can be compared fairly.</p>
+          <div class="comparison-grid">
+            <article class="comparison-card">
+              <label for="compare-location-a">First location
+                <select id="compare-location-a"></select>
+              </label>
+              <p id="compare-result-a" class="comparison-result" aria-live="polite"></p>
+            </article>
+            <article class="comparison-card">
+              <label for="compare-location-b">Second location
+                <select id="compare-location-b"></select>
+              </label>
+              <p id="compare-result-b" class="comparison-result" aria-live="polite"></p>
+            </article>
+          </div>
+        </section>
+      </section>
+
+      <section class="analysis-section shell insights-section" aria-labelledby="insights-heading">
+        <p class="section-kicker">Part 2 · Project reflection</p>
+        <h2 id="insights-heading">Insights</h2>
+
+        <article class="insight-article" aria-labelledby="insight1-heading">
+          <h3 id="insight1-heading">Insight 1: Repeated addresses can represent different homes</h3>
+          <p id="insight1-copy"></p>
+          <p class="chart-caption">State College valid-price sales. The address-level row is a hypothetical comparison that keeps the first matching CSV row for each address, city, state, and ZIP.</p>
+          <div class="table-wrap"><table id="insight1-table"></table></div>
+        </article>
+
+        <article class="insight-article" aria-labelledby="insight2-heading">
+          <h3 id="insight2-heading">Insight 2: Coding agent workflow and notebook analysis</h3>
+          <p id="insight2-copy">Working with a coding agent on this project felt different from doing the analysis entirely with pandas or SQL in a Jupyter notebook. I could describe the questions and data rules, then build on the existing website with interactive controls for bedrooms, prices, cities, years, campus areas, and budgets. One frustrating moment was the CSV path bug: the preview showed a 404 even though the page itself loaded. We traced it to how the preview resolved the file path, fixed the fallback, and checked in Chromium that the data and charts appeared. I also used Python to independently verify the calculations against the CSV. That caught a mistake in one verification attempt, where I had guessed field names that did not match the actual file. A notebook would be better for inspecting intermediate data and repeating a focused calculation, while SQL is convenient for grouped summaries. The coding agent helped connect the analysis to a working interactive site, but I still needed to check its calculations independently and test the actual page in a browser. My preferred workflow is a mix: use coding agents for website development and Python/Jupyter for independent analytical verification. That gives me a faster way to build the interface while keeping a separate, transparent check on the numbers.</p>
+        </article>
+      </section>
+    </div>
 
     <section class="method shell" aria-labelledby="method-heading">
       <div>
@@ -53,8 +292,24 @@
         <h2 id="method-heading">How to read these results</h2>
       </div>
       <div class="method-copy">
-        <p>Each result is the middle sale price for one city after removing sales priced below $10,000. The median is less affected by unusually high or low prices than an average.</p>
-        <p>The sale count includes every qualifying completed sale for that city in the dataset.</p>
+        <p>Each CSV row represents a sale, keyed by <code>listing_id</code>. City means city and state together; campus area means the <code>university</code> field. The $10,000 and $5,000,000 price bounds are inclusive unless a question says to use all rows. Addresses are not unique, so repeated-address rows are retained. Empty CSV fields are missing values, not zero. Use medians unless a question asks for a mean; displayed prices are rounded to whole dollars and other calculated values to one decimal place.</p>
+        <h3>Question calculation rules</h3>
+        <ul class="method-list">
+          <li><strong>Q1:</strong> Median valid sale price for every city.</li>
+          <li><strong>Q2:</strong> Mean and median sale prices using all rows; the percentage gap is (mean − median) / median × 100.</li>
+          <li><strong>Q3:</strong> City mean-price ranks use all rows and valid-price rows separately; rank 1 is highest.</li>
+          <li><strong>Q4:</strong> Valid-price median sale price by campus area and sale year; percent change is (2025 median − 2024 median) / 2024 median × 100.</li>
+          <li><strong>Q5:</strong> Median days on market by campus area for valid-price rows with both dates; days are contract date minus list date.</li>
+          <li><strong>Q6:</strong> Sum of annual tax divided by sum of sale price, times 100; include valid-price rows with tax greater than zero and less than 10% of sale price.</li>
+          <li><strong>Q7:</strong> For the selected exact bedroom count, valid-price median sale price and count by city.</li>
+          <li><strong>Q8:</strong> For the selected price bounds within the valid-price rule, median days on market and count by city; both list and contract dates are required.</li>
+          <li><strong>Q9:</strong> Monthly counts use every row with a valid <code>sale_date</code>, regardless of sale price. Year and month come from that date.</li>
+          <li><strong>Q10:</strong> Match valid-price rows at or below budget and at or above the minimum bedroom count; report median known distance and all matching-home counts.</li>
+        </ul>
+        <p>Questions 1–6 always use the full applicable dataset, and explorer filters never change Questions 1–10. Question 9 includes valid sale dates even when the price is outside the usual valid range. A selected explorer year requires a valid sale date. Missing dates are skipped for date calculations; unknown campus distances are excluded from a distance range, never treated as zero.</p>
+        <p>Explorer filters combine by intersection. Any includes Yes, No, and Unknown; blank garage, basement, or fireplace values remain Unknown. Comparisons apply the shared filters except the single-location selection. The map clusters nearby campus and city markers for readability; each marker is the mean recorded property latitude and longitude for its assigned campus or city, not a campus landmark.</p>
+        <p>Chart types: Q1 and Q7 horizontal bars; Q2 paired mean/median dots; Q3 a rank comparison; Q4 diverging bars; Q5 and Q8 dot plots; Q6 bars; Q9 monthly columns; Q10 a horizontal distance bar; and the explorer’s coordinate map and horizontal sales bars.</p>
+        <p>Source: <cite>College-town home sales dataset</cite>, version 1.0 (2026), collected March 2026. University of Illinois-Deloitte Foundation Center for Business Emerging Technologies. See the data description sheet for field definitions and data-quality notes.</p>
       </div>
     </section>
   </main>
