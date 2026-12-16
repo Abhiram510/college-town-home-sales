@@ -22,6 +22,7 @@ let explorerOptions = [];
 let distanceBounds = { min: 0, max: 15.1 };
 let explorerUpdateTimer = null;
 let restoringExplorerState = false;
+let hideActiveChartTooltip = () => {};
 
 function parseCsv(text) {
   const rows = [];
@@ -224,7 +225,7 @@ function setAnswer(id, text) {
 
 function setTable(id, headers, rows) {
   const table = document.querySelector(`#${id}`);
-  table.innerHTML = `<thead><tr>${headers.map((header, index) => `<th scope="col"><button class="table-sort" type="button" data-sort-index="${index}">${escapeHtml(header)} <span aria-hidden="true">↕</span></button></th>`).join("")}</tr></thead>` +
+  table.innerHTML = `<thead><tr>${headers.map((header, index) => `<th scope="col"><button class="table-sort" type="button" data-sort-index="${index}">${escapeHtml(header)}<svg class="sort-icon" viewBox="0 0 12 16" aria-hidden="true"><path class="sort-up" d="M6 1 11 6H1z"/><path class="sort-down" d="m6 15-5-5h10z"/></svg></button></th>`).join("")}</tr></thead>` +
     `<tbody>${rows.map((row) => `<tr>${row.map((cell) => `<td>${escapeHtml(cell)}</td>`).join("")}</tr>`).join("")}</tbody>`;
   table.dataset.sortColumn = "";
   table.dataset.sortDirection = "";
@@ -264,16 +265,82 @@ function sortTableByColumn(table, columnIndex) {
   table.dataset.sortDirection = direction;
   table.querySelectorAll("thead th").forEach((header, index) => {
     header.setAttribute("aria-sort", index === columnIndex ? direction : "none");
-    const indicator = header.querySelector(".table-sort span");
-    if (indicator) indicator.textContent = index === columnIndex ? direction === "ascending" ? "↑" : "↓" : "↕";
+    const button = header.querySelector(".table-sort");
+    button?.classList.toggle("is-ascending", index === columnIndex && direction === "ascending");
+    button?.classList.toggle("is-descending", index === columnIndex && direction === "descending");
   });
 }
 
 function setChart(id, width, height, contents, description) {
+  hideActiveChartTooltip();
   const chart = document.querySelector(`#${id}`);
   chart.setAttribute("viewBox", `0 0 ${width} ${height}`);
   chart.setAttribute("aria-label", description);
-  chart.innerHTML = `<title>${escapeHtml(description)}</title>${contents}`;
+  chart.innerHTML = contents;
+  chart.querySelectorAll("title").forEach((title) => {
+    const target = title.parentElement;
+    if (!target || target === chart) return;
+    target.dataset.chartTooltip = title.textContent.trim();
+    if (!target.hasAttribute("aria-label")) target.setAttribute("aria-label", title.textContent.trim());
+    title.remove();
+  });
+}
+
+function initializeChartTooltips() {
+  const tooltip = document.createElement("div");
+  tooltip.id = "chart-tooltip";
+  tooltip.className = "chart-tooltip";
+  tooltip.setAttribute("role", "tooltip");
+  tooltip.hidden = true;
+  document.body.append(tooltip);
+  let activeTarget = null;
+
+  const positionTooltip = (x, y) => {
+    tooltip.hidden = false;
+    const bounds = tooltip.getBoundingClientRect();
+    const left = Math.max(8, Math.min(x + 14, window.innerWidth - bounds.width - 8));
+    const top = y + bounds.height + 18 > window.innerHeight
+      ? Math.max(8, y - bounds.height - 14)
+      : Math.max(8, y + 14);
+    tooltip.style.left = `${left}px`;
+    tooltip.style.top = `${top}px`;
+  };
+  const showTooltip = (target, x, y) => {
+    const text = target?.dataset.chartTooltip;
+    if (!text) return;
+    activeTarget?.removeAttribute("aria-describedby");
+    activeTarget = target;
+    tooltip.textContent = text;
+    target.setAttribute("aria-describedby", tooltip.id);
+    positionTooltip(x, y);
+  };
+  const hideTooltip = () => {
+    activeTarget?.removeAttribute("aria-describedby");
+    activeTarget = null;
+    tooltip.hidden = true;
+  };
+  hideActiveChartTooltip = hideTooltip;
+
+  const chartArea = document.querySelector("#analysis");
+  chartArea.addEventListener("pointerover", (event) => {
+    const target = event.target.closest?.("[data-chart-tooltip]");
+    if (target) showTooltip(target, event.clientX, event.clientY);
+  });
+  chartArea.addEventListener("pointermove", (event) => {
+    if (activeTarget && event.pointerType !== "touch") positionTooltip(event.clientX, event.clientY);
+  });
+  chartArea.addEventListener("pointerout", (event) => {
+    if (activeTarget && !activeTarget.contains(event.relatedTarget)) hideTooltip();
+  });
+  chartArea.addEventListener("focusin", (event) => {
+    const target = event.target.closest?.("[data-chart-tooltip]");
+    if (!target) return;
+    const bounds = target.getBoundingClientRect();
+    showTooltip(target, bounds.left + bounds.width / 2, bounds.top + bounds.height / 2);
+  });
+  chartArea.addEventListener("focusout", (event) => {
+    if (activeTarget && !activeTarget.contains(event.relatedTarget)) hideTooltip();
+  });
 }
 
 function tiesAt(items, valueFor, direction = 1) {
@@ -537,6 +604,21 @@ function selectOptions(selectId, options, selectedValue) {
   if (selectedValue !== undefined && selectedValue !== null) select.value = String(selectedValue);
 }
 
+function syncLongSelectValues(selectors) {
+  for (const selector of selectors) {
+    const control = document.querySelector(selector);
+    const selectedText = control.selectedOptions[0]?.textContent ?? "";
+    control.classList.toggle("has-long-value", selectedText.length > 30);
+  }
+}
+
+function wrapLongSelectValues(selectors) {
+  syncLongSelectValues(selectors);
+  for (const selector of selectors) {
+    document.querySelector(selector).addEventListener("change", () => syncLongSelectValues(selectors));
+  }
+}
+
 function bedroomOptions(rows) {
   return [...new Set(rows.map((row) => finiteNumber(row.beds)).filter((value) => value !== null))]
     .sort((a, b) => a - b).map(String);
@@ -702,7 +784,7 @@ function renderQ9Chart(monthCounts, city, year) {
     const y = top + plotHeight - barHeight;
     const isPeak = count === peak && count > 0;
     svg += `<rect x="${x}" y="${y}" width="${barWidth}" height="${Math.max(1, barHeight)}" rx="4" fill="${isPeak ? chartColors.gold : chartColors.forestLight}" tabindex="0"><title>${monthNames[index]} ${year}: ${formatNumber(count)} sales in ${escapeHtml(city)}</title></rect>`;
-    svg += `<text x="${x + barWidth / 2}" y="${height - 24}" text-anchor="middle" class="svg-tick">${monthNames[index].slice(0, 3)}</text>`;
+    svg += `<text x="${x + barWidth / 2}" y="${height - 24}" text-anchor="middle" class="svg-tick">${monthNames[index]}</text>`;
     svg += `<text x="${x + barWidth / 2}" y="${Math.max(top + 14, y - 7)}" text-anchor="middle" class="svg-value">${formatNumber(count)}</text>`;
   });
   setChart("q9-chart", width, height, svg, `Monthly sales counts for ${city} in ${year}; all valid sale dates are included`);
@@ -1002,7 +1084,7 @@ function renderExplorerMap(rows, state) {
       : `${labels.join("; ")} · select, then choose a location below`;
     svg += `<g class="map-point" tabindex="0" role="button" aria-pressed="${selected}" aria-label="${escapeHtml(tip)}" data-cluster="${index}"><title>${escapeHtml(tip)}</title><circle cx="${cluster.x}" cy="${cluster.y}" r="${radius}" fill="${selected ? chartColors.gold : chartColors.forestLight}" stroke="${chartColors.paper}" stroke-width="2"/></g>${cluster.points.length > 1 ? `<text x="${cluster.x}" y="${cluster.y + 3}" text-anchor="middle" class="svg-value map-cluster-count">+</text>` : `<text x="${cluster.x + 12}" y="${cluster.y - 9}" class="svg-label map-label">${escapeHtml(label)}</text>`}`;
   });
-  svg += `<text x="${width / 2}" y="${height - 2}" text-anchor="middle" class="svg-tick">Longitude (west)</text>`;
+  svg += `<text x="${width / 2}" y="${height - 9}" text-anchor="middle" class="svg-tick">Longitude (west)</text>`;
   setChart("explorer-map", width, height, svg, "Interactive geographic map of campus and city sale coordinate centroids");
   document.querySelectorAll("#explorer-map .map-point").forEach((marker) => {
     const activate = () => {
@@ -1143,6 +1225,8 @@ function setLocationOptions() {
 function initializeExplorer(rows) {
   explorerOptions = explorerLocationOptions(rows);
   setLocationOptions();
+  const longValueSelects = ["#explorer-location", "#compare-location-a", "#compare-location-b"];
+  wrapLongSelectValues(longValueSelects);
   const years = [...new Set(rows.map((row) => validIsoDate(row.sale_date) === null ? null : row.sale_date.slice(0, 4)).filter(Boolean))].sort();
   selectOptions("explorer-year", ["all", ...years].map((year) => ({ value: year, label: year === "all" ? "All years" : year })), "all");
   const bedrooms = [...new Set(rows.map((row) => finiteNumber(row.beds)).filter((value) => value !== null))].sort((a, b) => a - b);
@@ -1164,6 +1248,7 @@ function initializeExplorer(rows) {
   document.querySelector("#distance-max-range").value = String(distanceBounds.max);
   document.querySelector("#distance-max-number").value = String(distanceBounds.max);
   restoreExplorerUrl();
+  syncLongSelectValues(longValueSelects);
 
   const updateSelectors = ["#explorer-location", "#explorer-year", "#explorer-bedrooms", "#explorer-price-min", "#explorer-price-max", "#feature-garage", "#feature-basement", "#feature-fireplace", "#explorer-breakdown", "#compare-location-a", "#compare-location-b"];
   updateSelectors.forEach((selector) => document.querySelector(selector).addEventListener("change", () => updateExplorer(true)));
@@ -1311,6 +1396,7 @@ function initializeInteractiveQuestions(rows) {
   const campuses = [...campusCount.keys()].sort((a, b) => a.localeCompare(b));
   const largestCampus = [...campusCount].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))[0]?.[0];
   selectOptions("q10-campus", campuses, largestCampus);
+  wrapLongSelectValues(["#q10-campus"]);
 
   const updates = [
     ["#q7-bedrooms", () => renderQ7(rows)],
@@ -1376,4 +1462,5 @@ async function loadAnalysis() {
 }
 
 initializeTheme();
+initializeChartTooltips();
 loadAnalysis();
