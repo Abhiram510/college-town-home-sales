@@ -134,3 +134,15 @@ update the agent log and make a separate commit called “Design round 3: Final 
 lmk what changed, what you tested, and the commit hash. dont merge or deploy anything yet."
 - **Agent produced:** Added Questions, Explorer, Insights, and Data & Methods navigation links plus a keyboard-accessible skip link. Updated the tab title to include BDI 475. Styled loading and CSV-error states, explorer validation and share feedback, and reduced-motion behavior. Improved dark-theme green contrast. Removed outdated README setup/placeholder and team-template text and refreshed its project/file overview. Existing gold and rust winner/negative highlights remain consistent.
 - **Checked or changed:** Chromium verified all ten answers/charts, all Q7–Q10 inputs, explorer location/year/bedroom/price/property/distance/group filters, map selection, comparisons, table sorting, URL restoration, dark/light toggling, invalid/no-results states, and section links. Desktop, tablet, and mobile widths 320/360/390/768/1024/1280/1440 had no page-level horizontal overflow. Checked light/dark text contrast for body, muted, method, answer, kicker, and error colors; all measured at or above 4.5:1 (lowest 4.91:1 light, 5.89:1 dark). Keyboard testing confirmed the skip link is first and moves focus to main. Blocked-CSV testing showed the error card and icon without browser errors. A long final regression script initially retained focus in a form control, so its skip-link check did not start at the document beginning; reloading a clean page confirmed the expected first-focus behavior. No dataset, calculations, fonts, or Pages workflow were changed. Nothing was merged or deployed.
+
+## 2026-12-16: Fixed completed-load status visibility and documented development model
+
+- **Asked:** "ok good catch. fix the loading banner issue so it disappears once the data and answers finish loading. make sure it still shows properly while loading and if theres an actual error.
+
+also double check that the readme explicitly mentions the coding agent and model we used.
+
+test everything again to make sure the fix didnt break anything. update the agent log and make a separate commit for the fix.
+
+dont merge or deploy yet. lmk when its done."
+- **Agent produced:** Added an explicit hidden-state style for the loading status so it is removed from layout after successful rendering while retaining its loading and error presentation. Added an AI-assisted development note in the README naming OpenAI Codex and GPT-6, and noted Python's independent calculation verification.
+- **Checked or changed:** Chromium checked that the status is visible during a delayed CSV response, hidden after successful rendering, and visible with the error treatment on a failed CSV response. Rechecked all ten answers and charts, Q7–Q10 input changes, explorer filters and URL restore, map selection, sorting, synchronized distance controls, themes, and responsive viewport widths. Python independently checked representative Q1–Q10 values and the explorer summary against the original CSV. `node --check app.js` and `git diff --check` passed. No dataset or Pages workflow changes; not merged or deployed.

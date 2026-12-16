@@ -26,6 +26,10 @@ The page reads `data/college_town_home_sales.csv` directly in the browser. Unles
 
 Plain HTML, CSS, and JavaScript; calculations and interactions run in the visitor's browser. GitHub Pages publishes the repository root without a build step.
 
+## AI-assisted development
+
+The website was developed with OpenAI Codex, an AI coding agent powered by the GPT-6 model. Python was used separately to verify calculations against the source CSV.
+
 ## Citation
 
 College-town home sales dataset, version 1.0 (2026). University of Illinois-Deloitte Foundation Center for Business Emerging Technologies. Data collected March 2026.

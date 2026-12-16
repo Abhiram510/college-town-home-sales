@@ -367,6 +367,10 @@ h2 {
   text-align: left;
 }
 
+.status[hidden] {
+  display: none;
+}
+
 .status.error {
   justify-content: flex-start;
   border-color: var(--error-border);
