@@ -4,17 +4,25 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Explore ten data-driven comparisons of home sales across college-town cities and campus areas.">
-  <title>College-Town Home Sales</title>
+  <title>College-Town Home Sales | BDI 475</title>
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
+  <a class="skip-link" href="#main-content">Skip to content</a>
+
   <header class="hero">
     <nav class="nav shell" aria-label="Primary navigation">
       <a class="brand" href="index.html" aria-label="College-Town Home Sales home">
         <span class="brand-mark" aria-hidden="true">CT</span>
         <span>Home Sales</span>
       </a>
+      <div class="nav-links">
+        <a href="#q1-heading">Questions</a>
+        <a href="#explorer-heading">Explorer</a>
+        <a href="#insights-heading">Insights</a>
+        <a href="#method-heading">Data &amp; methods</a>
+      </div>
       <div class="nav-actions">
         <span class="nav-label">BDI 475 · 2026</span>
         <button id="theme-toggle" class="theme-toggle" type="button" aria-pressed="false">Dark mode</button>
@@ -28,7 +36,7 @@
     </div>
   </header>
 
-  <main>
+  <main id="main-content" tabindex="-1">
     <div id="status" class="status shell" role="status">Loading home sales and calculating results...</div>
     <div id="analysis" hidden>
       <section class="analysis-section shell" aria-labelledby="q1-heading">

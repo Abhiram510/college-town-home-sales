@@ -111,3 +111,26 @@ update the agent log and make a separate commit called “Design round 2: Improv
 when ur done lmk what changed, what you tested, and the commit hash. dont start round 3 yet."
 - **Agent produced:** Replaced table text-arrow indicators with inline SVG sort icons and an active-column/direction cue; added theme-aware, positioned chart tooltips that support hover and keyboard focus; emphasized sticky first table columns and improved table/scrollbar styling. Standardized form controls and range thumbs, made long selected university labels wrap on narrow screens, and tuned scrollable chart panels for touch. Expanded Q9 chart labels to all twelve full month names. Fixed a slightly clipped map longitude title by moving it inside the SVG viewBox. These are presentation changes; no calculation logic or displayed numeric formatting changed.
 - **Checked or changed:** Chromium rendered and checked all 12 charts and confirmed every SVG text label and plotted rectangle/circle/line/path stays within its viewBox. Verified the full January–December Q9 labels fit without overlap. Repeated those bounds checks and confirmed no page-level horizontal overflow at widths 320, 375, 390, 768, 1024, 1280, and 1440 pixels. Checked long selected campus names wrap without clipping at 320 pixels. Verified tooltip content for hover/focus in both themes and cleanup when charts rerender, sort icons and aria-sort direction, Q7–Q10 controls, global property filtering, map selection, synchronized distance inputs, and URL restoration. No browser errors or failed requests. An initial chart-bound test script had an un-awaited Playwright coroutine, and an interaction check guessed a bedroom option label instead of reading the actual numeric options; I corrected both harness issues and reran the checks. `node --check app.js` and `git diff --check` passed. Dataset and GitHub Pages workflow are unchanged. Round 3 was not started.
+
+## 2026-12-16: Design improvement round 3
+
+- **Asked:** "ok round 2 looks good. lets do the third and final design round now. i want this round to focus on making the website feel finished and professional.
+
+- make sure everything looks good in both light and dark mode, including the map, charts, tables, and controls
+- make sure the text is readable and has good contrast in both modes
+- improve the navigation so its easy to find the explorer, questions, insights, and data and methods sections
+- make sure the loading messages, no results messages, and invalid input messages look consistent with the rest of the website
+- make sure the browser tab has a proper website title
+- check for any leftover placeholder text or unnecessary wording
+- make sure the winning cities and campus areas are consistently highlighted using our accent colors
+- make any other small visual improvements that would make the website feel more polished
+
+dont change any of the calculations, dataset, or existing functionality. keep the current fonts and color scheme.
+
+test the website again in both themes and on desktop and mobile. make sure all 10 questions and all the explorer features still work.
+
+update the agent log and make a separate commit called “Design round 3: Final visual polish and accessibility improvements”.
+
+lmk what changed, what you tested, and the commit hash. dont merge or deploy anything yet."
+- **Agent produced:** Added Questions, Explorer, Insights, and Data & Methods navigation links plus a keyboard-accessible skip link. Updated the tab title to include BDI 475. Styled loading and CSV-error states, explorer validation and share feedback, and reduced-motion behavior. Improved dark-theme green contrast. Removed outdated README setup/placeholder and team-template text and refreshed its project/file overview. Existing gold and rust winner/negative highlights remain consistent.
+- **Checked or changed:** Chromium verified all ten answers/charts, all Q7–Q10 inputs, explorer location/year/bedroom/price/property/distance/group filters, map selection, comparisons, table sorting, URL restoration, dark/light toggling, invalid/no-results states, and section links. Desktop, tablet, and mobile widths 320/360/390/768/1024/1280/1440 had no page-level horizontal overflow. Checked light/dark text contrast for body, muted, method, answer, kicker, and error colors; all measured at or above 4.5:1 (lowest 4.91:1 light, 5.89:1 dark). Keyboard testing confirmed the skip link is first and moves focus to main. Blocked-CSV testing showed the error card and icon without browser errors. A long final regression script initially retained focus in a form control, so its skip-link check did not start at the document beginning; reloading a clean page confirmed the expected first-focus behavior. No dataset, calculations, fonts, or Pages workflow were changed. Nothing was merged or deployed.
